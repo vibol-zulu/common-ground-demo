@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3ef">
+  <title>Common Ground</title>
+  <meta name="description" content="Watch the petition grow into a virtual march across Westminster Bridge. Each marcher represents one signature.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Common Ground">
+  <meta property="og:url" content="https://vibol-zulu.github.io/common-ground-demo/">
+  <meta property="og:title" content="Abolish the BBC TV Licence and Introduce a Subscription-Only BBC">
+  <meta property="og:description" content="Watch the petition grow into a virtual march across Westminster Bridge. Each marcher represents one signature.">
+  <meta property="og:image" content="https://vibol-zulu.github.io/common-ground-demo/westminster-march.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illustrated marchers pass Big Ben and cross Westminster Bridge over the Thames.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Abolish the BBC TV Licence and Introduce a Subscription-Only BBC">
+  <meta name="twitter:description" content="Watch the petition grow into a virtual march across Westminster Bridge. Each marcher represents one signature.">
+  <meta name="twitter:image" content="https://vibol-zulu.github.io/common-ground-demo/westminster-march.jpg">
+  <meta name="twitter:image:alt" content="Illustrated marchers pass Big Ben and cross Westminster Bridge over the Thames.">
+  <link rel="preload" as="fetch" crossorigin id="groundAsset" href="./ground.json">
+  <link rel="preload" as="fetch" crossorigin id="contextAsset" href="./surroundings.json">
+  <link rel="preload" as="image" id="citizensAsset" href="./citizens.webp">
+  <link rel="preload" as="image" id="baseAsset" href="./surroundings.webp">
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="./audio/helicopter.m4a">
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="./audio/protest.m4a">
+  <link rel="modulepreload" href="./app.js?v=28eecb43abf9cf261c890033f1fc72317fe3541c">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=state1">
+  <link rel="stylesheet" href="state.css?v=28eecb43abf9cf261c890033f1fc72317fe3541c"><link rel="stylesheet" href="style.css?v=28eecb43abf9cf261c890033f1fc72317fe3541c">
+</head>
+<body>
+<div id="loading">
+  <span role="status">Loading Westminster…</span>
+  <button type="button" class="state-primary" hidden>Try again</button>
+</div>
+<main inert class="paper" id="paper" aria-label="Westminster assembly">
+  <canvas id="map" tabindex="0" aria-label="Animated Westminster march from Trafalgar Square across Westminster Bridge to the South Bank. Click or tap a pink pixel with white quotation marks to read a comment. Select your marcher or the diamond above them to open My marcher. Drag or use arrow keys to pan. Hold Shift and drag horizontally or press Shift with the left or right arrow to rotate. Scroll or use plus and minus to zoom."></canvas>
+
+  <div id="speech" class="state-card" role="status" dir="auto" hidden></div>
+  <div class="petition state-card">
+    <button id="shareButton" type="button" aria-haspopup="dialog" aria-controls="shareDialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 13 3v4C6 7.5 2 12 2 20c3-4.5 6-6 11-6v4z"/></svg>share
+    </button>
+    <div class="petition-brand">
+      <img class="petition-art" src="./state-people.webp" width="900" height="202" alt="">
+      <a href="https://state.com/" target="_blank" rel="noopener noreferrer">state.com</a>
+    </div>
+    <div class="petition-summary">
+      <h1><button class="title-button" id="petitionToggle" type="button" aria-expanded="false" aria-controls="details"><span id="title">Abolish the BBC TV Licence and Introduce a Subscription-Only BBC</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h1>
+      <div class="tally"><button id="historyButton" popovertarget="growth" aria-label="View signature history" title="View signature history"><strong id="number"></strong> <span id="statlabel"></span></button></div>
+      <div id="claimTally" hidden><strong id="claimCount"></strong> <span id="claimUnit"></span></div>
+    </div>
+    <div id="details" hidden>
+      <p>Each marcher represents one <a id="source" href="https://petition.parliament.uk/petitions/782764" target="_blank" rel="noopener">petition signature</a>.</p>
+      <details id="petitionFacts" hidden>
+        <summary>Petition details<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <dl>
+          <dt>Signing period</dt><dd id="signingPeriod"></dd>
+          <dt>Signatures from</dt><dd id="petitionReach"></dd>
+          <dt>Debate</dt><dd id="debateStatus"></dd>
+        </dl>
+      </details>
+      <p id="spaceStatus" hidden></p>
+      <div id="snapshot"></div>
+      <button id="assemblyButton" type="button" aria-haspopup="dialog" aria-controls="assemblyDialog">
+        Create your own assembly
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <button id="historyLauncher" class="corner-control state-icon" type="button" popovertarget="growth" aria-label="Play signature history" title="Play signature history" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 18 12 8 18.5Z"/></svg>
+  </button>
+  <section class="state-card" popover="auto" id="growth" aria-label="Signature history">
+    <div id="growthData" hidden>
+      <div class="growth-reading"><strong id="growthValue"></strong> signatures</div>
+      <button class="state-primary" id="growthPlay" type="button" aria-label="Play signature history" title="Play signature history" aria-controls="growthSlider map" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z"/></svg></button>
+      <div class="growth-chart">
+        <svg id="growthPlot" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input type="range" id="growthSlider" aria-label="Choose a recorded signature count by date" min="0" step="1" title="Drag to explore signature history">
+      </div>
+      <div class="growth-axis" id="growthAxis"><time id="growthDate"></time></div>
+    </div>
+    <p class="fine" id="growthNote" role="status"></p>
+    <div class="growth-footer">
+      <details id="growthSources"><summary>Sources</summary>
+        <div><a id="growthOfficial" target="_blank" rel="noopener">UK Parliament</a><a id="growthArchive" target="_blank" rel="noopener" hidden>UK Petition Tracker</a></div>
+      </details>
+    </div>
+  </section>
+  <div class="state-card" id="playbackOverlay" role="group" aria-label="Signature history playback">
+    <div class="playback-reading"><strong id="playbackCount"></strong> signatures</div>
+    <button class="state-primary" id="pauseHistory" type="button" aria-label="Pause signature history" title="Pause signature history">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10m6-10v10"/></svg>
+    </button>
+  </div>
+  <button id="claimButton" class="state-primary" aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3.25"/><path d="M5 20v-2a7 6 0 0 1 14 0v2"/></svg>
+    <svg class="claim-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+    <span id="claimLabel">Claim your marcher</span>
+  </button>
+  <dialog class="state-card" id="assemblyDialog" aria-labelledby="assemblyHeading" aria-describedby="assemblyStatus assemblyIntro">
+    <form method="dialog">
+      <button id="closeAssembly" aria-label="Close assembly preview" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </form>
+    <img class="petition-art" src="./state-people.webp" width="900" height="202" alt="">
+    <h2 id="assemblyHeading">Create your own assembly</h2>
+    <span id="assemblyStatus">In Development</span>
+    <p id="assemblyIntro">We’re building a way to turn your existing petition into a virtual protest anywhere in the world.</p>
+    <ol>
+      <li><strong>Link your petition.</strong> Paste the link to bring in its title and signature count.</li>
+      <li><strong>Choose a place.</strong> Gather in a square or march through streets that matter to your cause.</li>
+      <li><strong>Share your assembly.</strong> Watch the crowd grow with one virtual marcher for every signature.</li>
+    </ol>
+  </dialog>
+
+  <dialog class="state-card" id="shareDialog" aria-labelledby="shareHeading">
+    <button type="button" id="closeShare" aria-label="Close share window" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 id="shareHeading">Share the march</h2>
+    <div class="share-formats" role="group" aria-label="Share format">
+      <button id="postMode" aria-pressed="true" aria-controls="postPanel">Text post</button>
+      <button id="imageMode" aria-pressed="false" aria-controls="storyPanel">Post image</button>
+      <button id="storyMode" aria-pressed="false" aria-controls="storyPanel">Instagram Story</button>
+    </div>
+    <div id="postPanel">
+    <div class="post-editor" role="group" aria-label="Edit your post">
+      <textarea id="shareTitle" aria-label="Post title" rows="3"></textarea>
+      <textarea id="shareText" aria-label="Post text" rows="4"></textarea>
+    </div>
+    <div class="share-preview">
+      <img id="shareImage" width="84" height="56" alt="">
+      <div><strong>Explore the virtual march</strong><div id="shareHost"></div></div>
+    </div>
+    <div class="share-actions">
+      <button type="button" id="copyPost" class="state-primary">Copy post</button>
+      <button type="button" id="nativeShare" class="state-primary" hidden>Share…</button>
+    </div>
+    <div class="share-links">
+      <button type="button" id="shareX">Post on X</button>
+      <button type="button" id="shareWhatsApp">WhatsApp</button>
+      <button type="button" id="copyLink">Copy link</button>
+    </div>
+    </div>
+    <div id="storyPanel" hidden>
+      <img id="storyPreview" alt="Instagram Story preview of the Westminster march" hidden>
+      <div class="share-actions">
+        <a id="downloadStory" class="state-primary" download="westminster-story.png" hidden>Save Story</a>
+        <button id="sendStory" class="state-primary" hidden>Share image…</button>
+      </div>
+      <p id="imageHint"></p>
+      <button id="storyLink" type="button">Copy link</button>
+    </div>
+    <div id="shareStatus" role="status"></div>
+  </dialog>
+  <dialog class="state-card" id="claimDialog" aria-labelledby="claimHeading">
+    <button id="closeClaim" aria-label="Close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <img class="petition-art" src="./state-people.webp" width="900" height="202" alt="">
+    <h2 id="claimHeading">Claim your marcher</h2>
+    <form id="newClaim">
+      <p>Already signed? <strong>Claim your marcher</strong>, follow the diamond through Westminster and share your thoughts.</p>
+      <p><strong>Claiming a marcher doesn’t sign the petition.</strong> If you haven’t signed yet, <a href="https://petition.parliament.uk/petitions/782764" target="_blank" rel="noreferrer">sign on Parliament’s website</a> first.</p>
+      <label><input type="checkbox" id="petitionSigned" required> <span>I’ve signed the petition.</span></label>
+      <label><input type="checkbox" required> <span>I agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms of Use</a>.</span></label>
+      <button class="state-primary" id="submitClaim" disabled>Claim my marcher</button>
+      <div class="claim-links"><a href="./privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms of Use</a></div>
+    </form>
+    <div id="manageClaim" hidden>
+      <div class="marcher-portrait" aria-hidden="true">
+        <div class="portrait-pixels"><i></i><i></i><i></i></div>
+        <canvas id="marcherAvatar" width="512" height="112"></canvas>
+      </div>
+      <div id="commentEditor" hidden>
+        <div id="commentCount"></div>
+        <textarea id="commentText" aria-label="Your comment" aria-describedby="commentWarning" rows="4" maxlength="160" dir="auto" placeholder="How do you feel about the BBC licence fee?"></textarea>
+        <div id="commentWarning">* Comments can be removed but not edited.</div>
+        <button class="state-primary" id="saveComment" aria-describedby="commentWarning" disabled>Add comment</button>
+      </div>
+      <div id="marcherProfile">
+        <div id="savedComment" hidden>
+          <p id="savedText" dir="auto"></p>
+          <button class="text-action" id="removeComment">Remove comment</button>
+        </div>
+        <div class="claim-account">
+          <a class="account-link" aria-describedby="accountNotice" href="https://state.com/login" target="_blank" rel="noopener noreferrer">Create a state.com account or sign in ↗</a>
+          <p id="accountNotice">You’ll need a state.com account to save your marcher and comment. Reloading or leaving this page clears both.</p>
+        </div>
+      </div>
+    </div>
+    <div id="releaseCheck" hidden>
+      <p>You’ll lose your highlight and any comment. Your petition signature won’t change.</p>
+      <button class="state-primary" id="confirmRelease">Release my marcher</button>
+      <button class="text-action" id="keepClaim">Keep my marcher</button>
+    </div>
+    <p id="claimError" role="status"></p>
+  </dialog>
+  <dialog class="state-card" id="saveReminder" aria-labelledby="reminderTitle" aria-describedby="reminderText">
+    <h2 id="reminderTitle">Your marcher is temporary</h2>
+    <p id="reminderText">Reloading or leaving this page clears your marcher and any comment you add. You’ll need a state.com account to save them once account linking is available.</p>
+    <a class="account-link" href="https://state.com/login" target="_blank" rel="noopener noreferrer">Create a state.com account or sign in ↗</a>
+    <form method="dialog"><button class="state-primary" autofocus>View my marcher</button></form>
+  </dialog>
+  <div class="zoom-controls corner-control" role="group" aria-label="Map zoom">
+    <button class="state-icon" type="button" id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+    <button class="state-icon" type="button" id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+  </div>
+  <div class="quick-controls">
+    <button id="quickNight" class="corner-control state-icon" type="button" aria-label="Night mode" aria-pressed="false" title="Switch to night mode">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3A9.8 9.8 0 1 0 21 16A9.6 9.6 0 0 1 8 3Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+    </button>
+    <button id="quickSound" class="corner-control state-icon" type="button" aria-label="Sound" aria-pressed="true" title="Mute sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+        <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+        <path class="muted" d="m16 9.5 5 5m0-5-5 5"/>
+      </svg>
+    </button>
+  </div>
+  <button class="map-options corner-control state-icon" popovertarget="controls" aria-label="Map controls" title="Map controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7m5 0h6M3 17h11m5 0h2"/><circle cx="12.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></svg></button>
+  <div class="rotate-hint" aria-hidden="true"><span>Shift + drag to rotate</span><span>Scroll to zoom</span></div>
+  <div class="attribution">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="./credits.html">Map credits</a> · <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="./terms.html" target="_blank" rel="noopener">Terms</a></div>
+
+  <section class="state-card" popover id="controls" aria-label="Map controls">
+    <button id="orbit" class="map-toggle" aria-pressed="true">Auto-rotate</button>
+    <button id="nightMode" class="map-toggle" aria-pressed="false">Night mode</button>
+    <button id="commentIcons" class="map-toggle" aria-pressed="true">Comment icons</button>
+    <button id="sceneSound" class="map-toggle" aria-pressed="true">Scene sound</button>
+    <div class="volume-row">
+      <input type="range" id="sceneVolume" min="0" max="100" value="80" aria-label="Scene volume">
+      <output id="volumeValue" for="sceneVolume">80%</output>
+    </div>
+    <div id="soundNotice" role="status"></div>
+    <div class="camera"><button class="state-icon" id="fit">Fit map</button><button class="state-icon" id="pause" aria-label="Pause animation"></button></div>
+    <button id="findMarcher" class="state-icon" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>
+        <path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>
+      </svg>
+      Find my marcher
+    </button>
+    <button id="releaseClaim" type="button" hidden>Release my marcher</button>
+  </section>
+</main>
+<div id="status" role="status"></div><script type="module">
+  const loading = document.getElementById('loading');
+  try {
+    await import('./app.js?v=28eecb43abf9cf261c890033f1fc72317fe3541c');
+    document.getElementById('paper').inert = false;
+    loading.remove();
+  } catch (error) {
+    console.error(error);
+    loading.classList.add('failed');
+    loading.querySelector('span').textContent = 'Couldn’t load the march.';
+    const retry = loading.querySelector('button');
+    retry.hidden = false;
+    retry.onclick = () => location.reload();
+  }
+</script></body></html>
